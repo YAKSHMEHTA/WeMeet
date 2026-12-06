@@ -8,6 +8,7 @@ import AskUsername from "./Pages/AskUsername";
 import History from "./Pages/History";
 import Home from "./Pages/Home";
 import Navbar from "./Navbar";
+import CreateMeet from "./Pages/CreateMeet";
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
             <Route path="/room/:url" element={<VideoPage />} />
             <Route path="/history" element={<History/>}/>
             <Route path="/home" element={<Home/>}/>
+            <Route path="/createmeet"  element={<CreateMeet/>} />
           </Routes>
         </AuthProvider>
       </BrowserRouter>

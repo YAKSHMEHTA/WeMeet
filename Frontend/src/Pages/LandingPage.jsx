@@ -45,7 +45,7 @@ function LandingPage() {
     <div  style={{ width: '100%', minHeight: '100vh' }}>
 
  
-      {/* ── HERO ── */}
+
       <section className="heroSection">
         <div className="heroEyebrow">
           <span className="eyebrowLine"></span>
@@ -63,11 +63,11 @@ function LandingPage() {
         </p>
  
         <div className="heroActions">
-          <button className="ctaMain">Start a meeting free</button>
+          <Link to={'/home'} className="ctaMain">Start a meeting free</Link>
           <button className="ctaSec">See how it works ↓</button>
         </div>
  
-        {/* MOCKUP */}
+
         <div className="mockupWrap reveal">
           <div className="mockupFrame">
  
@@ -82,7 +82,7 @@ function LandingPage() {
             </div>
  
             <div className="mfBody">
-              {/* Main speaker tile */}
+
               <div className="vidTileMain">
                 <div className="vtFace vtFaceMain">KM</div>
                 <div className="vtName">
@@ -125,7 +125,7 @@ function LandingPage() {
  
       <hr className="sectionDiv" />
  
-      {/* ── STATS ── */}
+
       <div className="statsRow">
         {[
           { n: "4M+",    l: "Daily meetings" },
@@ -142,7 +142,7 @@ function LandingPage() {
  
       <hr className="sectionDiv" />
  
-      {/* ── FEATURES ── */}
+
       <section className="bentoSection">
         <div className="bentoHead reveal">
           <div className="secTag">Why Vex</div>
@@ -201,7 +201,7 @@ function LandingPage() {
         </div>
       </section>
  
-      {/* ── HOW IT WORKS ── */}
+
       <section className="howSection">
         <div className="bentoHead reveal">
           <div className="secTag">Process</div>
@@ -223,7 +223,6 @@ function LandingPage() {
         </div>
       </section>
  
-      {/* ── TESTIMONIALS ── */}
       <section className="testimonialsSection">
         <div className="bentoHead reveal">
           <div className="secTag">From users</div>
@@ -250,7 +249,7 @@ function LandingPage() {
         </div>
       </section>
  
-      {/* ── FINAL CTA ── */}
+
       <section className="finalCta">
         <h2 className="reveal">
           Stop scheduling.<br />Start <em>meeting.</em>
@@ -263,12 +262,13 @@ function LandingPage() {
           </div>
           <span style={{ fontSize: "0.75rem", color: "var(--sub)" }}>or</span>
           <button className="ctaMain" style={{ padding: "13px 32px" }}>Create a new meeting</button>
+          
         </div>
       </section>
  
 
       <footer className="footerBar">
-        <div className="fLogo">Ve<span>x</span></div>
+        <div className="fLogo">We<span>meet</span></div>
         <div className="fLinks">
           <a href="#">Privacy</a>
           <a href="#">Terms</a>
