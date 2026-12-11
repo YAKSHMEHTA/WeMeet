@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { Server } from "socket.io";
 import mongoose from "mongoose";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import { connectToSocket } from "./Controllers/socketManager.js";
 import userRoutes from "./Routes/user.routes.js";
 const app = express();
@@ -14,7 +15,7 @@ app.use(cors({
   origin:["http://localhost:5173","https://we-meet-tau.vercel.app"],
   credentials:true
 }));
-
+app.use(cookieParser());
 app.use(express.json({ limit: "42kb" }));
 app.use(express.urlencoded({ limit: "42kb", extended: true }));
 

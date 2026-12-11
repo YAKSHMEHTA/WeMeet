@@ -58,11 +58,12 @@ export default function Auth() {
   const [mode, setMode] = useState("login");
   const [form, setForm] = useState({ name: "", username: "", password: "" });
   const [showPass, setShowPass] = useState(false);
-  const { handleRegister, handleLogin } = useContext(AuthContext);
+  const { handleRegister, handleLogin ,setUserData,userData} = useContext(AuthContext);
 
-  const handleChange = (e) =>
+  const handleChange = (e) =>{
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
-
+    console.log('userData:', userData);
+  }
   const handleSubmit = async (e) => {
     e.preventDefault();
 

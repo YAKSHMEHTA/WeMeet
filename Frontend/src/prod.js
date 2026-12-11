@@ -1,1 +1,1 @@
-export const url = import.meta.env.VITE_IS_PROD === 'true' ? "https://videocall-0ced.onrender.com" : "http://localhost:5173";
+export const url = import.meta.env.VITE_IS_PROD === 'true' ? "https://videocall-0ced.onrender.com" : "http://localhost:8000";

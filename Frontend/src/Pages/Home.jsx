@@ -30,10 +30,11 @@ function Home() {
 						<button onClick={handleJoin} className="joinGo">Join →</button>
 					</div>
 					<span style={{ fontSize: "0.75rem", color: "var(--sub)" }}>or</span>
-					<button className="ctaMain" style={{ padding: "13px 32px" }}>
+					<Link to={'/createmeet'} className="ctaMain" style={{ padding: "13px 32px" }}>
 						Create a new meeting
-					</button>
+					</Link>
 				</div>
+				
 			</div>
 
 	);
