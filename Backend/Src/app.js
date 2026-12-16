@@ -3,6 +3,7 @@ import express from "express";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import mongoose from "mongoose";
+import { User } from './Models/User.model.js';
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { connectToSocket } from "./Controllers/socketManager.js";
@@ -25,6 +26,14 @@ app.set("port", process.env.PORT || 8000);
 
 app.get("/home", (req, res) => {
   return res.json({ Hello: "world" });
+});
+
+app.post('/check/isAv', async (req, res) => {
+    const { username } = req.body;
+
+    const result = await User.findOne({ username });
+
+    return res.json({ result: !result });
 });
 
 const start = async () => {
