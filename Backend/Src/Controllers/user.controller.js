@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import { User } from "../Models/User.model.js";
 import { secretService } from "../SecretToken.js";
 import { randomBytes } from "crypto";
+import jsonwebtoken from "jsonwebtoken";
 
 const login = async (req, res) => {
   const { username, password } = req.body;
@@ -25,9 +26,12 @@ const login = async (req, res) => {
         user.id,
         process.env.ACCESS_TOKEN_SECRET,
       );
-      console.log("loggedIn", user.id);
-      res.cookie("accessToken", accessToken, { httpOnly: true });
-      return res.status(httpStatus.CREATED).json({ token:token,msg:"loggedIn" });
+      res.cookie("accessToken", accessToken, {
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: 24 * 60 * 60 * 1000,
+      });
+      return res.status(httpStatus.CREATED).json({ token:token,msg:"loggedIn",user_id:user.id});
     } else {
       console.log("wrong password");
       return res.status(httpStatus.UNAUTHORIZED).json({ message: "Invalid credentials" });
@@ -71,4 +75,30 @@ const register = async (req, res) => {
   }
 };
 
-export { login, register };
+const getUser = async (req, res) => {
+  const token = req.cookies?.accessToken;
+  if (!token) {
+    return res.status(httpStatus.UNAUTHORIZED).json({ message: "Unauthorized" });
+  }
+
+  let decoded;
+  try {
+    decoded = jsonwebtoken.verify(token, process.env.ACCESS_TOKEN_SECRET);
+  } catch (error) {
+    return res.status(httpStatus.UNAUTHORIZED).json({ message: "Invalid or expired token" });
+  }
+
+  const userId = decoded.userId;
+
+  try {
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(httpStatus.NOT_FOUND).json({ message: "User not found" });
+    }
+    return res.status(httpStatus.OK).json({ user });
+  } catch (e) {
+    return res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message: `Something went wrong ${e}` });
+  }
+};
+
+export { login, register, getUser };

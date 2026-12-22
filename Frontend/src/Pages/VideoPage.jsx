@@ -425,7 +425,7 @@ function VideoPage() {
 	const handleEndCall = ()=>{
 		try {
 			let tracks = localVideoRef.current.srcObject.getTracks();
-			tracks.forEach((track)=> track.stop())
+			tracks.forEach((track)=> track.stop());
 		} catch (error) {
 			console.log(error)
 		}
