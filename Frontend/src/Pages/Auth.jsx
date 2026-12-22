@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useState,useMemo } from "react";
 import "../App.css";
 import { AuthContext } from "../Contexts/AuthContext"; // setUserData
 import axios from "axios";
@@ -40,12 +40,16 @@ export default function Auth() {
 		}
 	}
 
+	const betterFunction =	useMemo(()=>{
+			return debounceCheckUsername(300,checkUsename);
+		},[url])
+
 	const handleChange = async (e) => {
 		setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 		const name = e.target.name;
 		const value = e.target.value;
 		if (name === "username") {
-		const betterFunction =	debounceCheckUsername(300,checkUsename)
+		
 			betterFunction(value);
 		}
 
