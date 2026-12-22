@@ -1,4 +1,4 @@
-import { useContext, useState,useMemo } from "react";
+import { useContext, useState, useMemo } from "react";
 import "../App.css";
 import { AuthContext } from "../Contexts/AuthContext"; // setUserData
 import axios from "axios";
@@ -19,37 +19,34 @@ export default function Auth() {
 	const [showPass, setShowPass] = useState(false);
 	const { handleRegister, handleLogin, setUserData, userData } = useContext(AuthContext);
 
-	const checkUsename = async(value)=>{
+	const checkUsename = async (value) => {
 		const { data } = await axios.post(`${url}/check/isAv`, {
-				username: value,
-			});
-			setIsAv(data.result);
-	}
+			username: value,
+		});
+		setIsAv(data.result);
+	};
 
-	const debounceCheckUsername = (d,value)=>{
+	const debounceCheckUsername = (d, value) => {
 		let timer;
-		return function(){
+		return function () {
 			let context = this;
 			let args = arguments;
-			console.log('context:', context);
-			console.log('args:', args);
 			clearTimeout(timer);
-			timer = setTimeout(()=>{
-				checkUsename.apply(context,args);
-			},d)
-		}
-	}
+			timer = setTimeout(() => {
+				checkUsename.apply(context, args);
+			}, d);
+		};
+	};
 
-	const betterFunction =	useMemo(()=>{
-			return debounceCheckUsername(300,checkUsename);
-		},[url])
+	const betterFunction = useMemo(() => {
+		return debounceCheckUsername(300, checkUsename);
+	}, [url]);
 
 	const handleChange = async (e) => {
 		setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 		const name = e.target.name;
 		const value = e.target.value;
 		if (name === "username") {
-		
 			betterFunction(value);
 		}
 
@@ -59,7 +56,7 @@ export default function Auth() {
 		e.preventDefault();
 
 		if (mode === "signup") {
-			if(isAv == false || form.username == '' || form.password == '' || form.name == '') return;
+			if (isAv == false || form.username == "" || form.password == "" || form.name == "") return;
 			try {
 				console.log("ff:", form.name, form.username, form.password);
 				let msg = await handleRegister(form.name, form.username, form.password);
@@ -85,7 +82,6 @@ export default function Auth() {
 			{/* Expanded vertical padding on the parent wrapper */}
 			<div className="flex-1 flex items-center justify-center px-6 md:px-12 py-20 md:py-28">
 				<div className="w-full max-w-[420px]">
-
 					<div className="flex items-center gap-3 justify-center mb-8">
 						<div className="h-px w-8 bg-[#2a2a2a]" />
 						<span
@@ -97,7 +93,6 @@ export default function Auth() {
 						<div className="h-px w-8 bg-[#2a2a2a]" />
 					</div>
 
-	
 					<h1
 						className="text-[#f0ede8] text-5xl leading-[1.15] text-center mb-12"
 						style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
@@ -113,7 +108,6 @@ export default function Auth() {
 						)}
 					</h1>
 
-				
 					<div className="flex bg-[#111111] border rounded-sm border-[#1e1e1e] p-[4px] mb-10">
 						{[
 							{ key: "login", label: "Sign in" },
@@ -163,7 +157,8 @@ export default function Auth() {
 								placeholder="username"
 								className={inputClass}
 							/>
-							{(mode == "signup" && form.username.length > 0  )&& 
+							{mode == "signup" &&
+								form.username.length > 0 &&
 								(isAv == true ? (
 									<p style={{ color: "green" }}>username available</p>
 								) : (
@@ -227,14 +222,11 @@ export default function Auth() {
 
 						<button
 							type="submit"
-              
 							className="w-full h-12 mt-4 bg-[#f0ede8] text-white rounded-sm  py-3 text-sm font-medium tracking-wide hover:bg-white hover:shadow-[0_0_15px_rgba(240,237,232,0.15)] active:scale-[0.98] transition-all duration-200"
 							style={mode === "signup" && !isAv ? { cursor: "not-allowed" } : undefined}
-
 						>
 							{mode === "login" ? "Sign in" : "Create account"}
 							{}
-							
 						</button>
 					</form>
 
@@ -248,12 +240,7 @@ export default function Auth() {
 						type="button"
 						className="w-full h-12 rounded-sm border border-[#222222] bg-transparent text-[#555555] py-3 text-sm hover:border-[#444444] hover:text-[#f0ede8] active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2.5"
 					>
-						<img
-							src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-							alt=""
-							width="16"
-							height="16"
-						/>
+						<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="16" height="16" />
 						Continue with Google
 					</button>
 
@@ -284,7 +271,6 @@ export default function Auth() {
 					</p>
 				</div>
 			</div>
-
 
 			<footer className="border-t border-[#141414] px-8 py-6 flex flex-col md:flex-row gap-4 items-center justify-between">
 				<span className="text-[#555555] text-xs" style={{ fontFamily: "Georgia, serif" }}>

@@ -21,6 +21,9 @@ app.set("port", process.env.PORT || 8000);
 app.get("/home", (req, res) => {
   return res.json({ Hello: "world" });
 });
+app.get("/re",(req,res)=>{
+  res.json({msg:"CI testing"});
+})
 
 app.post('/check/isAv', async (req, res) => {
     const { username } = req.body;
