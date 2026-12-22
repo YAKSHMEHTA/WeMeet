@@ -1,16 +1,10 @@
-import 'dotenv/config';
 import express from "express";
-import { createServer } from "node:http";
-import { Server } from "socket.io";
-import mongoose from "mongoose";
-import { User } from './Models/User.model.js';
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import { connectToSocket } from "./Controllers/socketManager.js";
+import { User } from "./Models/User.model.js";
 import userRoutes from "./Routes/user.routes.js";
+
 const app = express();
-const server = createServer(app);
-const io = connectToSocket(server);
 
 app.use(cors({
   origin:["http://localhost:5173","https://we-meet-tau.vercel.app"],
@@ -36,21 +30,4 @@ app.post('/check/isAv', async (req, res) => {
     return res.json({ result: !result });
 });
 
-const start = async () => {
-  try {
-    const connectionDB = await mongoose.connect(
-      "mongodb+srv://yakshvardhansinghmehta_db_user:MimNr4ndyO2YTLS1@vccluster.fxrdb8c.mongodb.net/videocall?retryWrites=true&w=majority"
-    );
-
-    console.log(`MongoDb connected: ${connectionDB.connection.host}`);
-
-    server.listen(app.get("port"), () => {
-      console.log(`Listening at port ${app.get("port")}`);
-    });
-  } catch (err) {
-    console.log("MongoDB connection error:", err.message);
-  }
-};
-
-start();
-
+export default app;
