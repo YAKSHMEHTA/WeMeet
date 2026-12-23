@@ -3,6 +3,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { User } from "./Models/User.model.js";
 import userRoutes from "./Routes/user.routes.js";
+import meetingRoutes from "./Routes/meeting.routes.js";
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(express.json({ limit: "42kb" }));
 app.use(express.urlencoded({ limit: "42kb", extended: true }));
 
 app.use("/api/v1" , userRoutes);
+app.use("/meeting",meetingRoutes);
 
 app.set("port", process.env.PORT || 8000);
 

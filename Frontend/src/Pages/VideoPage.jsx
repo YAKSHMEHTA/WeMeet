@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { connect, io } from "socket.io-client";
 import "../Pages/Landing.css";
+import axios from "axios";
 import { Route, useNavigate } from "react-router-dom";
 import { url } from "../prod";
 
@@ -15,6 +16,7 @@ function VideoPage() {
 	const socketIdRef = useRef(null);
 	const localVideoRef = useRef();
 	const socketRef = useRef(null);
+	const meetingCode = useRef(null);
 	const [videoPermission, setVideoPermission] = useState(false);
 	const [audioPermission, setAudioPermission] = useState(false);
 	const [showChat, setShowChat] = useState(false);
@@ -36,6 +38,13 @@ function VideoPage() {
 			(video, index, arr) => arr.findIndex((item) => item.socketId === video.socketId) === index,
 		);
 	};
+
+	const setMeetingCode = ()=>{
+		const url = window.location.href;
+		const code = url.split("/").pop();
+		meetingCode.current = code;
+	}
+	setMeetingCode();
 
 	const getPermissions = async () => {
 		const cameraPermission = await navigator.mediaDevices.getUserMedia({
@@ -317,7 +326,7 @@ function VideoPage() {
 		}
 	}, [audio, video]);
 
-	const handleJoin = () => {
+	const handleJoin = async() => {
 		const display = userName.trim() || "Guest";
 		getMedia();
 		try {
@@ -326,6 +335,8 @@ function VideoPage() {
 			setVideo(false)
 		} catch (e) {}
 		setAskUsername(false);
+		const { data } = await axios.post(url+'/meeting/join',{code:meetingCode.current},{withCredentials:true});
+		console.log('res',data);
 	};
 
 	const handleVideoIcon = () => {

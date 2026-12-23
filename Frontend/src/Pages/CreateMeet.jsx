@@ -12,7 +12,7 @@ function CreateMeet() {
 	const navigate = useNavigate();
 	const handleCopy = async (e) => {
 		e.preventDefault();
-		await navigator.clipboard.writeText(url + "/" + code);
+		await navigator.clipboard.writeText(url + "/room/" + code);
 		console.log("code:", code);
 		return;
 	};
