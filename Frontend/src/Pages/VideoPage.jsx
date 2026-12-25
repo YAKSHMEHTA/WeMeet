@@ -421,13 +421,18 @@ function VideoPage() {
 		}
 	}, [screen]);
 
-	const handleSendMessage = () => {
+	const handleSendMessage = async(e) => {
+		e.preventDefault();
 		socketRef.current.emit("chat-message", message, userName);
+		const {data} = await axios.post(url+"/meeting/sentmsg",{msg:message},{withCredentials:true});
+		console.log('res:', data);
 		setMessage("");
 	};
 
-	const addMessage = (data, sender, senderSocketId) => {
+	const addMessage = async(data, sender, senderSocketId) => {
 		setMessages((prevMessages) => [...prevMessages, { sender: sender, data: data }]);
+		// console.log('data,sender,senderSocketId:', data,sender,senderSocketId);
+		
 		if(senderSocketId !== socketIdRef.current){
 			setNewMessage((prev) => prev+1)
 		}
@@ -436,6 +441,7 @@ function VideoPage() {
 	const handleEndCall = ()=>{
 		try {
 			let tracks = localVideoRef.current.srcObject.getTracks();
+			
 			tracks.forEach((track)=> track.stop());
 		} catch (error) {
 			console.log(error)
@@ -578,17 +584,19 @@ function VideoPage() {
 							);
 						}):null}
 					</div>
-					<div className="send-msg-box absolute  px-2 py-2 w-full h-15 bottom-0">
-						<form className="h-full w-full flex  items-center gap-10" action="">
+					<div className="send-msg-box absolute  w-full h-15 bottom-0">
+						<form className="h-full w-full flex   items-center " action="">
 							<input
 								value={message}
 								onChange={(e) => setMessage(e.target.value)}
 								type="text"
 								className="bg-blue-500 w-[75%] h-full"
 							/>
-							<span onClick={handleSendMessage} className="material-symbols-outlined scale-150">
+							<button onClick={(e)=>{handleSendMessage(e)}} className="w-1/4 h-full bg-black relative left-0">
+							<span className="material-symbols-outlined scale-150">
 								send
 							</span>
+							</button>
 						</form>
 					</div>
 				</div>
