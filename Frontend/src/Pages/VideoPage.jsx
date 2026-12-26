@@ -8,13 +8,13 @@ import { url } from "../prod";
 var connections = {};
 
 function VideoPage() {
-	const serverUrl = import.meta.env.VITE_IS_PROD == 'false' ?"localhost:8000" : url;
+	const serverUrl = import.meta.env.VITE_IS_PROD == "false" ? "localhost:8000" : url;
 	const peerConfigConnections = {
 		iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
 	};
-//	import {setTempName,temp} from '../Contexts/AuthContext.jsx'
+	//	import {setTempName,temp} from '../Contexts/AuthContext.jsx'
 	const socketIdRef = useRef(null);
-	const localVideoRef = useRef();
+	const localVideoRef = useRef(null);
 	const socketRef = useRef(null);
 	const meetingCode = useRef(null);
 	const [videoPermission, setVideoPermission] = useState(false);
@@ -34,16 +34,14 @@ function VideoPage() {
 	const [message, setMessage] = useState("");
 
 	const dedupeVideos = (items = []) => {
-		return items.filter(
-			(video, index, arr) => arr.findIndex((item) => item.socketId === video.socketId) === index,
-		);
+		return items.filter((video, index, arr) => arr.findIndex((item) => item.socketId === video.socketId) === index);
 	};
 
-	const setMeetingCode = ()=>{
+	const setMeetingCode = () => {
 		const url = window.location.href;
 		const code = url.split("/").pop();
 		meetingCode.current = code;
-	}
+	};
 	setMeetingCode();
 
 	const getPermissions = async () => {
@@ -224,9 +222,7 @@ function VideoPage() {
 						setVideos((videos) => {
 							console.log("found video");
 							const updatedVideos = dedupeVideos(
-								videos.map((video) =>
-									video.socketId === socketListId ? { ...video, stream: stream } : video,
-								),
+								videos.map((video) => (video.socketId === socketListId ? { ...video, stream: stream } : video)),
 							);
 							videoRef.current = updatedVideos;
 							return updatedVideos;
@@ -321,22 +317,28 @@ function VideoPage() {
 
 	console.log(videos.length);
 	useEffect(() => {
-		if (video !== undefined && audio !== undefined) {
+		if (video !== undefined || audio !== undefined) {
 			getUserMedia();
 		}
 	}, [audio, video]);
 
-	const handleJoin = async() => {
+	const handleJoin = async () => {
 		const display = userName.trim() || "Guest";
 		getMedia();
 		try {
 			localStorage.setItem("displayName", display);
 			setAudio(false);
-			setVideo(false)
-		} catch (e) {}
+			setVideo(false);
+			const videoStream = window.localStream.getVideoTracks()[0];
+			const audioStream = window.localStream.getAudioTracks()[0];
+			videoStream.enabled = false;
+			audioStream.enabled = false;
+		} catch (e) {
+			console.log("e:", e);
+		}
 		setAskUsername(false);
-		const { data } = await axios.post(url+'/meeting/join',{code:meetingCode.current},{withCredentials:true});
-		console.log('res',data);
+		const { data } = await axios.post(url + "/meeting/join", { code: meetingCode.current }, { withCredentials: true });
+		console.log("res", data);
 	};
 
 	const handleVideoIcon = () => {
@@ -421,33 +423,37 @@ function VideoPage() {
 		}
 	}, [screen]);
 
-	const handleSendMessage = async(e) => {
+	const handleSendMessage = async (e) => {
 		e.preventDefault();
 		socketRef.current.emit("chat-message", message, userName);
-		const {data} = await axios.post(url+"/meeting/sentmsg",{msg:message},{withCredentials:true});
-		console.log('res:', data);
+		const { data } = await axios.post(url + "/meeting/sentmsg", { msg: message }, { withCredentials: true });
+		console.log("res:", data);
 		setMessage("");
 	};
 
-	const addMessage = async(data, sender, senderSocketId) => {
+	const addMessage = async (data, sender, senderSocketId) => {
 		setMessages((prevMessages) => [...prevMessages, { sender: sender, data: data }]);
 		// console.log('data,sender,senderSocketId:', data,sender,senderSocketId);
-		
-		if(senderSocketId !== socketIdRef.current){
-			setNewMessage((prev) => prev+1)
+
+		if (senderSocketId !== socketIdRef.current) {
+			setNewMessage((prev) => prev + 1);
 		}
 	};
 	let router = useNavigate();
-	const handleEndCall = ()=>{
+	const handleEndCall = () => {
 		try {
 			let tracks = localVideoRef.current.srcObject.getTracks();
-			
-			tracks.forEach((track)=> track.stop());
+			tracks.forEach((track) => track.stop());
+			Object.values(connections).forEach((pc) => pc.close());
+			socketRef.current?.disconnect();
+			window.localStream?.getTracks().forEach((track) => track.stop());
+			window.localStream = null;
+			socketRef.current.emit("disconnect");
 		} catch (error) {
-			console.log(error)
+			console.log(error);
 		}
 		router("/");
-	}
+	};
 
 	return (
 		<div className="z-50">
@@ -501,7 +507,7 @@ function VideoPage() {
 					<div className="flex  h-screen">
 						{videos.map((vid, idx) => {
 							return (
-								<div key={vid.socketId}  className="videosView   h-full w-full">
+								<div key={vid.socketId} className="videosView   h-full w-full">
 									<h2>{vid.socketId}</h2>
 									<video
 										data-socket={vid.socketId}
@@ -527,14 +533,14 @@ function VideoPage() {
 					<div className="flex justify-center  items-center ">
 						<div className="videoBar h-20 w-[80%] relative flex justify-evenly items-center  ">
 							<div onClick={handleAudioMute}>
-								{audio === true ? (
+								{audio == true ? (
 									<span className="material-symbols-outlined scale-150">mic</span>
 								) : (
 									<span className="material-symbols-outlined scale-150">mic_off</span>
 								)}
 							</div>
 							<div onClick={handleVideoIcon}>
-								{video === true ? (
+								{video == true ? (
 									<span className="material-symbols-outlined scale-150">video_camera_front</span>
 								) : (
 									<span className="material-symbols-outlined  scale-150">video_camera_front_off</span>
@@ -551,7 +557,9 @@ function VideoPage() {
 								)}
 							</div>
 							<>
-								<span onClick={handleEndCall} className="material-symbols-outlined text-blue-800 scale-150">call_end</span>
+								<span onClick={handleEndCall} className="material-symbols-outlined text-blue-800 scale-150">
+									call_end
+								</span>
 							</>
 						</div>
 					</div>
@@ -575,27 +583,32 @@ function VideoPage() {
 			{showChat && (
 				<div className="absolute top-0 right-0 h-screen w-[35%] bg-red-700 z-50">
 					<div className="chat-area overflow-y-scroll flex h-full w-full flex-col">
-						{messages.length > 0 ? messages.map((item, idx) => {
-							return (
-								<div className="" key={idx}>
-									<p>{item.sender}</p>
-									<p>{item.data}</p>
-								</div>
-							);
-						}):null}
+						{messages.length > 0
+							? messages.map((item, idx) => {
+									return (
+										<div className="" key={idx}>
+											<p>{item.sender}</p>
+											<p>{item.data}</p>
+										</div>
+									);
+								})
+							: null}
 					</div>
-					<div className="send-msg-box absolute  w-full h-15 bottom-0">
-						<form className="h-full w-full flex   items-center " action="">
+					<div className="send-msg-box absolute overflow-y-clip w-full h-15 bottom-0">
+						<form className="h-full w-full flex   " action="">
 							<input
 								value={message}
 								onChange={(e) => setMessage(e.target.value)}
 								type="text"
-								className="bg-blue-500 w-[75%] h-full"
+								className="bg-blue-500 w-[72%] h-full"
 							/>
-							<button onClick={(e)=>{handleSendMessage(e)}} className="w-1/4 h-full bg-black relative left-0">
-							<span className="material-symbols-outlined scale-150">
-								send
-							</span>
+							<button
+								onClick={(e) => {
+									handleSendMessage(e);
+								}}
+								className="w-[25%] h-full bg-black "
+							>
+								<span className="material-symbols-outlined scale-150">send</span>
 							</button>
 						</form>
 					</div>
