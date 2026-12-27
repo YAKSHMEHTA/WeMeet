@@ -2,6 +2,7 @@ import httpStatus from "http-status";
 import bcrypt from "bcrypt";
 import { User } from "../Models/User.model.js";
 import { secretService } from "../SecretToken.js";
+import { History } from "../Models/history.model.js";
 import { randomBytes } from "crypto";
 import jsonwebtoken from "jsonwebtoken";
 
@@ -66,8 +67,14 @@ const register = async (req, res) => {
       username,
       password: hashedPassword,
     });
-
     await newuser.save();
+    const user = await User.findOne({username});
+    const history =  new History({
+      userId:user._id,
+      messages:[],
+      meetings:[]
+    })
+    await history.save();
     console.log(newuser);
     return res.status(httpStatus.CREATED).json({ msg: "User created" });
   } catch (e) {
