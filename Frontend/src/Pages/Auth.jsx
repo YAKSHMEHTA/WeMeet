@@ -18,7 +18,7 @@ export default function Auth() {
 	const [form, setForm] = useState({ name: "", username: "", password: "" });
 	const [showPass, setShowPass] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
-	const canSubmit = !isSubmitting && form.username.trim() !== "" && form.password !== "" && form.name.trim() !== "" && isAv;
+	const canSubmit = !isSubmitting && form.username.trim() !== "" && form.password !== "";
 
 	const { handleRegister, handleLogin, setUserData, userData } = useContext(AuthContext);
 
@@ -72,6 +72,7 @@ export default function Auth() {
 				}
 			} else if (mode === "login") {
 				try {
+					if (form.username == "" || form.password == "" ) return;
 					let msg = await handleLogin(form.username, form.password);
 					console.log(msg);
 				} catch (e) {
@@ -234,7 +235,7 @@ export default function Auth() {
 						<button
 							type="submit"
 							className="w-full h-12 mt-4 bg-[#f0ede8] text-white rounded-sm  py-3 text-sm font-medium tracking-wide hover:bg-white hover:shadow-[0_0_15px_rgba(240,237,232,0.15)] active:scale-[0.98] transition-all duration-200"
-							style={mode === "signup" && (!isAv && isSubmitting) ? { cursor: "not-allowed" } : undefined}
+							style={mode === "signup" && !isAv && isSubmitting ? { cursor: "not-allowed" } : undefined}
 							disabled={!canSubmit}
 						>
 							{isSubmitting ? "Please wait..." : mode === "login" ? "Sign in" : "Create account"}
