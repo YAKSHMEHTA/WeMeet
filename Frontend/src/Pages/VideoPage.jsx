@@ -14,6 +14,7 @@ function VideoPage() {
 	};
 	//	import {setTempName,temp} from '../Contexts/AuthContext.jsx'
 	const socketIdRef = useRef(null);
+	const role = useRef(null);
 	const localVideoRef = useRef(null);
 	const socketRef = useRef(null);
 	const meetingCode = useRef(null);
@@ -37,12 +38,22 @@ function VideoPage() {
 		return items.filter((video, index, arr) => arr.findIndex((item) => item.socketId === video.socketId) === index);
 	};
 
-	const setMeetingCode = () => {
-		const url = window.location.href;
-		const code = url.split("/").pop();
-		meetingCode.current = code;
-	};
-	setMeetingCode();
+	useEffect(() => {
+		const setMeetingCode = () => {
+			const url = window.location.href;
+			const code = url.split("/").pop();
+			meetingCode.current = code;
+		};
+		setMeetingCode();
+	}, []);
+
+	useEffect(() => {
+		const getRole = async () => {
+			const response = await axios.post(`${url}/api/v1/me`, {}, { withCredentials: true });
+			console.log('response:', response);
+		};
+		getRole();
+	}, []);
 
 	const getPermissions = async () => {
 		const cameraPermission = await navigator.mediaDevices.getUserMedia({
@@ -200,6 +211,10 @@ function VideoPage() {
 				setVideos((videos) => dedupeVideos(videos.filter((video) => video.socketId !== id)));
 			});
 		});
+
+		socketRef.current.on("get:profile",(role)=>{
+					console.log('roleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:', role);
+				})
 
 		socketRef.current.on("user-joined", (id, clients) => {
 			console.log("clients:", clients);

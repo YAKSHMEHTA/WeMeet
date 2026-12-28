@@ -1,5 +1,7 @@
 import { Server } from "socket.io";
 import { Meeting } from "../Models/meeting.model.js";
+import {secretService} from "../SecretToken.js";
+
 let connections = {};
 let messages = {};
 let timeOnline = {};
@@ -35,11 +37,14 @@ export const connectToSocket = (server) => {
 					meetingcode: code,
 					date: Date.now(),
 				});
-        console.log('newMeeting:', newMeeting);
+				const token =  secretService(userData, process.env.ACCESS_TOKEN_SECRET,"user",code);
+				console.log("newMeeting:", newMeeting);
 				await newMeeting.save();
+				let role = "host";
+				socket.emit('get:profile',role)
 			} catch (err) {
-        console.log('error saving meeting code err:', err);
-      }
+				console.log("error saving meeting code err:", err);
+			}
 		});
 
 		socket.on("join-call", (path) => {

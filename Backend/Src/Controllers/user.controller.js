@@ -102,7 +102,7 @@ const getUser = async (req, res) => {
     if (!user) {
       return res.status(httpStatus.NOT_FOUND).json({ message: "User not found" });
     }
-    return res.status(httpStatus.OK).json({ user });
+    return res.status(httpStatus.OK).json({ user,code:decoded.code });
   } catch (e) {
     return res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message: `Something went wrong ${e}` });
   }

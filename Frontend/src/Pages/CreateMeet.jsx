@@ -43,12 +43,16 @@ function CreateMeet() {
 			socketRef.current.on("connect", () => {
 				console.log("Socket connected:", socketRef.current.id);
 				socketRef.current.emit("create-meet", meetingCode, authenticatedUserId);
+				
+
 				navigate(`/room/${meetingCode}`);
 			});
 		} catch (error) {
 			console.error("Unable to authenticate meeting creator:", error.response?.data || error.message);
 		}
+		
 	};
+	
 
 	return (
 		<div className="flex justify-center items-center  h-screen w-full">
